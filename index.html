@@ -89,9 +89,17 @@ footer { text-align: center; color: var(--dim); font-size: 0.85em; margin-top: 3
    <h2>Installing over USB</h2>
    <p><strong>The easy way: the <a href="../flasher/">Choosatron flasher</a>.</strong> It
       reinstalls or recovers a Choosatron from Chrome or Edge on a computer, with nothing to
-      install, and offers every release below.</p>
+      install, and offers every release below. It reads which board the Choosatron has and
+      picks the right image by itself.</p>
+   <p>Every release has an image for each of the two boards, and an image for one board
+      leaves the other's buttons and printer dead:</p>
+   <ul>
+      <li><code>wroom-v0.1</code> &mdash; a new Choosatron, with the 2026 board.</li>
+      <li><code>xiao-v0.1</code> &mdash; an older Choosatron fitted with the adapter board,
+         or a Choosatron built on a XIAO board.</li>
+   </ul>
    <p>For a device that cannot be reached over Wi-Fi, or one that needs recovering, each
-      release includes a recovery image, <code>choosatron-factory.bin</code>: the
+      release includes a recovery image per board, <code>choosatron-factory.bin</code>: the
       bootloader, partition table and application in one file, written at the start of the
       flash. To write it by hand instead:</p>
    <pre style="overflow-x:auto"><code>esptool.py --chip esp32s3 write_flash 0x0 choosatron-factory.bin</code></pre>
@@ -131,10 +139,18 @@ footer { text-align: center; color: var(--dim); font-size: 0.85em; margin-top: 3
       return (i === 0 ? n : n.toFixed(1)) + ' ' + u[i];
    }
 
+   // What each board is, for a person choosing an image by hand.
+   var BOARD_NAMES = {
+      'wroom-v0.1': 'new Choosatrons (2026 board)',
+      'xiao-v0.1': 'older Choosatrons with the adapter board, and XIAO boards'
+   };
+
    // Schema 2: one release per channel, an image per board under `boards`.
    function renderBoard(name, b) {
       return '<dl>' +
-            '<dt>Board</dt><dd><strong>' + esc(name) + '</strong></dd>' +
+            '<dt>Board</dt><dd><strong>' + esc(name) + '</strong>' +
+               (BOARD_NAMES[name] ? ' <span class="dim">&middot; for ' + esc(BOARD_NAMES[name]) + '</span>' : '') +
+               '</dd>' +
             '<dt>Update image</dt><dd><a href="' + esc(b.url) + '">choosatron.bin</a> &middot; ' +
                bytes(b.size) + '</dd>' +
             '<dt>SHA-256</dt><dd>' + esc(b.sha256 || '—') + '</dd>' +

@@ -33,7 +33,7 @@ index.html                  human-readable landing page
     choosatron.bin            OTA image - what gets installed over the air
     choosatron-factory.bin    merged bootloader + partition table + app, for USB recovery
   xiao-v0.1/
-    ...                       the same, for the XIAO board
+    ...                       the same, for the XIAO board (and v2.7 units with the XIAO adapter)
   flasher-<board>.json        ESP Web Tools manifest for this version
   SHA256SUMS
 1.2.0/
@@ -43,7 +43,9 @@ index.html                  human-readable landing page
 **One image per board.** The buttons and printer are wired to different pins on the two
 boards, and the pin map is chosen when the firmware is built, so an image for one board
 leaves the other's buttons and printer dead. `<board>` is the name the firmware reports as
-`board` in `/api/v1/device/health`: `wroom-v0.1` or `xiao-v0.1`.
+`board` in `/api/v1/device/health`: `wroom-v0.1` for new Choosatrons, `xiao-v0.1` for older
+units retrofitted with the XIAO adapter board and for the XIAO prototype boards. The firmware
+also stamps it 0x120 bytes into the app image, which is how the flasher tells a unit's board.
 
 The flasher files are read by the browser USB flasher (`choosatron.github.io/flasher/`, its
 own repository). Same origin as this site, so it fetches the images here directly.
